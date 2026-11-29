@@ -1,0 +1,21 @@
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Segredos (nunca versionar)
+.env
+.env.*
+*.key
+*.pem
+secrets/
+
+# Dependências e builds (para quando o site evoluir)
+node_modules/
+dist/
+.cache/

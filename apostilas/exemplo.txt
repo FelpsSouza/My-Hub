@@ -1,0 +1,4 @@
+Este é um arquivo de exemplo.
+
+Substitua-o pelas suas apostilas (de preferência PDF) e atualize o arquivo
+data/apostilas.js para que elas apareçam como ícones na área de trabalho.

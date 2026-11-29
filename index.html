@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meu Hub · Apostilas</title>
+  <meta name="description" content="Área de trabalho com as minhas apostilas de estudo.">
+  <link rel="stylesheet" href="assets/css/desktop.css">
+</head>
+<body>
+  <main id="desktop" aria-label="Área de trabalho com apostilas">
+    <p id="empty" class="empty" hidden>Nenhuma apostila encontrada.</p>
+  </main>
+
+  <footer id="taskbar">
+    <div class="start" aria-hidden="true">📚 Apostilas</div>
+    <div id="taskbar-apps" role="tablist" aria-label="Janelas abertas"></div>
+    <label class="search">
+      <span class="sr-only">Buscar apostilas</span>
+      <input id="search" type="search" placeholder="Buscar apostila, tag ou categoria…" autocomplete="off">
+    </label>
+    <time id="clock"></time>
+  </footer>
+
+  <script src="data/apostilas.js"></script>
+  <script src="assets/js/desktop.js"></script>
+</body>
+</html>
