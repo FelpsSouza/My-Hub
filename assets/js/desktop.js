@@ -37,6 +37,17 @@
     return /^(https?:\/\/|[\w./-])/i.test(url) && !/^javascript:/i.test(url) ? url : "";
   }
 
+  // Converte links do Google Docs/Slides/Sheets/Drive no endereço de pré-visualização.
+  // Só aceita esses domínios; qualquer outro link não vira iframe.
+  function googleEmbed(link) {
+    if (!link) return "";
+    const doc = link.match(/^https:\/\/docs\.google\.com\/(document|presentation|spreadsheets)\/d\/([\w-]+)/);
+    if (doc) return `https://docs.google.com/${doc[1]}/d/${doc[2]}/preview`;
+    const file = link.match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/);
+    if (file) return `https://drive.google.com/file/d/${file[1]}/preview`;
+    return "";
+  }
+
   /* ---------- Ícones ---------- */
   const icons = apostilas.map((a) => {
     const btn = h(
@@ -125,23 +136,34 @@
     }
 
     const url = safeUrl(a.arquivo);
+    const original = safeUrl(a.original);
+    const link = safeUrl(a.link);
+    const embed = googleEmbed(a.link);
     const isPdf = /\.pdf($|\?)/i.test(url);
 
     const tags = (a.tags || []).length
       ? h("div", { class: "tags" }, ...a.tags.map((t) => h("span", { class: "tag", text: t })))
       : null;
 
-    const actions = url
-      ? h(
-          "div",
-          { class: "actions" },
-          h("a", { class: "btn", href: url, target: "_blank", rel: "noopener", text: "Abrir arquivo" }),
-          h("a", { class: "btn ghost", href: url, download: "", text: "Baixar" })
-        )
+    const buttons = [];
+    if (url) {
+      buttons.push(h("a", { class: "btn", href: url, target: "_blank", rel: "noopener", text: "Abrir arquivo" }));
+      if (!original) buttons.push(h("a", { class: "btn ghost", href: url, download: "", text: "Baixar" }));
+    }
+    if (original) {
+      const ext = (original.match(/\.(\w+)$/) || [, "original"])[1].toUpperCase();
+      buttons.push(h("a", { class: "btn ghost", href: original, download: "", text: `Baixar original (${ext})` }));
+    }
+    if (link) {
+      buttons.push(h("a", { class: "btn", href: link, target: "_blank", rel: "noopener", text: "Abrir no Google Docs" }));
+    }
+    const actions = buttons.length
+      ? h("div", { class: "actions" }, ...buttons)
       : h("p", { class: "meta", text: "Nenhum arquivo vinculado a esta apostila." });
 
-    const preview = isPdf
-      ? h("iframe", { class: "preview", src: url, title: `Pré-visualização: ${a.titulo}` })
+    const previewSrc = embed || (isPdf ? url : "");
+    const preview = previewSrc
+      ? h("iframe", { class: "preview", src: previewSrc, title: `Pré-visualização: ${a.titulo}` })
       : null;
 
     const metaParts = [a.categoria, a.atualizado ? `atualizado em ${formatDate(a.atualizado)}` : ""].filter(Boolean);
@@ -167,7 +189,9 @@
 
     const win = h("section", { class: "win", role: "dialog", "aria-label": a.titulo }, titlebar, body);
     const offset = (cascade++ % 6) * 28;
-    win.style.left = 140 + offset + "px";
+    // abre à direita da última coluna de ícones, para não cobrir as outras apostilas
+    const edge = icons.reduce((m, b) => Math.max(m, b.offsetLeft + b.offsetWidth), 0);
+    win.style.left = edge + 20 + offset + "px";
     win.style.top = 36 + offset + "px";
     win.addEventListener("pointerdown", () => focusWindow(a.id));
 
