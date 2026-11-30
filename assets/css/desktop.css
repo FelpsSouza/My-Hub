@@ -1,49 +1,86 @@
+/* ==========================================================================
+   desktop.css - aparência da área de trabalho do Meu Hub
+   --------------------------------------------------------------------------
+   Organização do arquivo:
+     1. Variáveis (cores e medidas) - mude o visual aqui
+     2. Base da página
+     3. Área de trabalho e ícones
+     4. Janelas (moldura, barra de título, corpo)
+     5. Conteúdo das janelas (explorador de pastas e visualizador)
+     6. Barra de tarefas
+     7. Telas pequenas (celular) e animações
+   ========================================================================== */
+
+
+/* ---------- 1. VARIÁVEIS ----------
+   Variáveis CSS (--nome) guardam valores reutilizados. Alterar uma cor aqui
+   muda todos os lugares que a usam. */
 :root {
-  --bar-h: 48px;
-  --ink: #e8f1f2;
-  --ink-dim: #9db4b8;
-  --panel: #f6f8f8;
-  --panel-ink: #1d2b2e;
-  --accent: #19a79a;
-  --accent-ink: #06322e;
-  --line: #d5dfe0;
-  --shadow: 0 18px 40px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .25);
+  --altura-barra: 48px;           /* altura da barra de tarefas */
+  --texto: #e8f1f2;               /* texto claro sobre o fundo escuro */
+  --texto-suave: #9db4b8;         /* texto secundário */
+  --painel: #f6f8f8;              /* fundo do corpo das janelas */
+  --texto-painel: #1d2b2e;        /* texto dentro das janelas */
+  --destaque: #19a79a;            /* cor de destaque (botões, foco) */
+  --texto-destaque: #06322e;      /* texto sobre a cor de destaque */
+  --borda: #d5dfe0;               /* bordas claras dentro das janelas */
+  --sombra: 0 18px 40px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .25);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
+
+/* ---------- 2. BASE ---------- */
+
+/* box-sizing: border-box faz width/height já incluírem padding e borda. */
 * { box-sizing: border-box; }
 
 html, body { height: 100%; margin: 0; overflow: hidden; }
 
+/* Papel de parede: três camadas de degradê sobrepostas (de cima para baixo). */
 body {
-  color: var(--ink);
+  color: var(--texto);
   background:
     radial-gradient(1200px 700px at 15% 10%, #1f6f73 0%, transparent 60%),
     radial-gradient(900px 600px at 90% 90%, #3a4a8a 0%, transparent 55%),
     linear-gradient(160deg, #0d2b33, #12202e 60%, #0b1620);
 }
 
-.sr-only {
+/* Texto visível só para leitores de tela (acessibilidade). */
+.so-leitor {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-/* ---------- Área de trabalho ---------- */
-#desktop {
+
+/* ---------- 3. ÁREA DE TRABALHO E ÍCONES ---------- */
+
+/* Ocupa a tela toda, exceto a barra de tarefas (que fica embaixo). */
+#area-de-trabalho {
   position: absolute;
-  inset: 0 0 var(--bar-h) 0;
+  inset: 0 0 var(--altura-barra) 0;   /* top right bottom left */
+}
+
+/* Grade de ícones. Os ícones se enfileiram de CIMA para BAIXO e, quando a
+   coluna enche, continuam na coluna seguinte - igual a uma área de trabalho
+   de verdade. Cada célula tem 104px de largura por 112px de altura. */
+#icones {
+  position: absolute;
+  inset: 0;
   padding: 18px;
   display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(auto-fill, 112px);
+  grid-auto-flow: column;                          /* preenche por colunas */
+  grid-template-rows: repeat(auto-fill, 112px);    /* quantas linhas cabem */
   grid-auto-columns: 104px;
   gap: 10px 8px;
   align-content: start;
+  overflow: hidden;
 }
 
-.icon {
+/* Um ícone. "all: unset" zera o estilo padrão do <button> para desenharmos o nosso. */
+.icone {
   all: unset;
   box-sizing: border-box;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -54,65 +91,92 @@ body {
   text-align: center;
   border: 1px solid transparent;
 }
-.icon:hover { background: rgba(255, 255, 255, .08); }
-.icon:focus-visible {
-  outline: 2px solid var(--accent);
-  background: rgba(255, 255, 255, .1);
-}
-.icon .glyph {
+.icone:hover { background: rgba(255, 255, 255, .08); }
+.icone:focus-visible { outline: 2px solid var(--destaque); background: rgba(255, 255, 255, .1); }
+
+/* O emoji grande do ícone. */
+.glifo {
   font-size: 40px;
   line-height: 1;
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .4));
 }
-.icon .label {
+
+/* Nome sob o ícone: no máximo 2 linhas, o resto vira "…". */
+.rotulo {
   font-size: 12.5px;
   line-height: 1.25;
   max-width: 96px;
   overflow: hidden;
+  overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   text-shadow: 0 1px 3px rgba(0, 0, 0, .7);
 }
-.icon.hidden { display: none; }
 
-.empty {
-  grid-row: 1;
-  grid-column: 1;
-  white-space: nowrap;
-  color: var(--ink-dim);
-  margin: 0;
+/* Etiqueta com a extensão (PDF, DOCX...) no canto do ícone. */
+.ext {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .45);
+  color: var(--texto);
 }
 
-/* ---------- Janelas ---------- */
-.win {
+/* Mensagem de "nada aqui" (pasta vazia, busca sem resultado ou erro). */
+#vazio {
   position: absolute;
-  width: min(560px, calc(100vw - 24px));
-  max-height: calc(100vh - var(--bar-h) - 24px);
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  margin: 0;
+  color: var(--texto-suave);
+  line-height: 1.5;
+  max-width: 560px;
+}
+
+
+/* ---------- 4. JANELAS ---------- */
+
+/* Camada das janelas. "pointer-events: none" deixa os cliques passarem para os
+   ícones por baixo; cada janela reativa o clique para si mesma. */
+#janelas { position: absolute; inset: 0; pointer-events: none; }
+
+.janela {
+  position: absolute;
+  pointer-events: auto;
+  width: min(580px, calc(100vw - 24px));
+  max-height: calc(100vh - var(--altura-barra) - 24px);
   display: flex;
   flex-direction: column;
-  background: var(--panel);
-  color: var(--panel-ink);
+  background: var(--painel);
+  color: var(--texto-painel);
   border-radius: 12px;
-  box-shadow: var(--shadow);
+  box-shadow: var(--sombra);
   overflow: hidden;
 }
-.win.minimized { display: none; }
-.win.active .titlebar { background: #14363b; }
+.janela.minimizada { display: none; }
+.janela.ativa .barra { background: #14363b; }   /* a janela em foco tem barra mais escura */
 
-.titlebar {
+/* Barra de título: é a "alça" para arrastar a janela. */
+.barra {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 10px 8px 14px;
   background: #2a3c40;
-  color: var(--ink);
+  color: var(--texto);
   cursor: grab;
-  user-select: none;
-  touch-action: none;
+  user-select: none;     /* não selecionar o texto ao arrastar */
+  touch-action: none;    /* no celular, o toque arrasta a janela em vez de rolar a página */
 }
-.titlebar:active { cursor: grabbing; }
-.titlebar .title {
+.barra:active { cursor: grabbing; }
+.barra .titulo {
   flex: 1;
   font-size: 13.5px;
   font-weight: 600;
@@ -120,7 +184,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.titlebar button {
+.barra button {
   all: unset;
   width: 26px; height: 26px;
   display: grid; place-items: center;
@@ -128,68 +192,133 @@ body {
   cursor: pointer;
   font-size: 15px;
 }
-.titlebar button:hover { background: rgba(255, 255, 255, .15); }
-.titlebar button.close:hover { background: #c0392b; }
-.titlebar button:focus-visible { outline: 2px solid var(--accent); }
+.barra button:hover { background: rgba(255, 255, 255, .15); }
+.barra button.fechar:hover { background: #c0392b; }
+.barra button:focus-visible { outline: 2px solid var(--destaque); }
 
-.win-body {
-  padding: 16px 18px 18px;
+/* Corpo da janela: rola por dentro se o conteúdo for grande. */
+.corpo {
+  padding: 14px 16px 16px;
   overflow: auto;
   display: grid;
   gap: 12px;
-}
-.win-head { display: flex; gap: 14px; align-items: center; }
-.win-head .glyph { font-size: 44px; line-height: 1; }
-.win-head h2 { margin: 0; font-size: 18px; }
-.meta { margin: 2px 0 0; font-size: 12.5px; color: #5d7276; }
-.desc { margin: 0; line-height: 1.55; }
-
-.tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.tag {
-  font-size: 11.5px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: #e3ecec;
-  color: #34494d;
+  align-content: start;
 }
 
-.actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.btn {
+
+/* ---------- 5. CONTEÚDO DAS JANELAS ---------- */
+
+/* --- Botões usados nas janelas --- */
+.botao {
   display: inline-block;
   padding: 8px 14px;
   border-radius: 8px;
   font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--destaque);
+  color: var(--texto-destaque);
+  cursor: pointer;
+  border: 1px solid transparent;
 }
-.btn:hover { filter: brightness(1.08); }
-.btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--panel-ink); }
+.botao:hover { filter: brightness(1.08); }
+.botao.contorno {                       /* variação discreta (só contorno) */
+  background: transparent;
+  border-color: var(--borda);
+  color: var(--texto-painel);
+}
+.botao:disabled, .botao[disabled] { opacity: .45; cursor: default; filter: none; }
+.acoes { display: flex; gap: 8px; flex-wrap: wrap; }
 
-.preview {
+/* --- Explorador de pastas --- */
+.topo-explorador { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.topo-explorador .botao { padding: 6px 10px; font-size: 12.5px; }
+
+/* "Migalhas de pão": o caminho clicável (Apostilas › Pasta › Subpasta). */
+.migalhas { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; font-size: 13px; }
+.migalha {
+  all: unset;
+  cursor: pointer;
+  padding: 3px 6px;
+  border-radius: 6px;
+  color: #0f6d65;
+  font-weight: 600;
+}
+.migalha:hover { background: #e3ecec; }
+.migalha:focus-visible { outline: 2px solid var(--destaque); }
+.separador { color: #8aa0a4; }
+
+/* Lista de itens da pasta: cada linha tem ícone, nome, tamanho e data. */
+.lista { display: grid; gap: 2px; }
+.linha {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 28px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13.5px;
+}
+.linha:hover { background: #e9f0f0; }
+.linha:focus-visible { outline: 2px solid var(--destaque); }
+.linha .glifo { font-size: 22px; filter: none; }
+.linha .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linha .info { font-size: 12px; color: #5d7276; white-space: nowrap; }
+
+.aviso { margin: 0; color: #5d7276; font-size: 13.5px; line-height: 1.5; }
+
+/* --- Visualizador de arquivo --- */
+.cabecalho-arquivo { display: flex; gap: 14px; align-items: center; }
+.cabecalho-arquivo .glifo { font-size: 42px; filter: none; }
+.cabecalho-arquivo h2 { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+.meta { margin: 2px 0 0; font-size: 12.5px; color: #5d7276; overflow-wrap: anywhere; }
+
+/* Moldura da pré-visualização (PDF), imagem, vídeo e texto. */
+.previa {
   width: 100%;
-  height: min(46vh, 420px);
-  border: 1px solid var(--line);
+  height: min(48vh, 440px);
+  border: 1px solid var(--borda);
   border-radius: 8px;
   background: #fff;
 }
+.previa-midia {                          /* imagem, áudio e vídeo */
+  max-width: 100%;
+  max-height: 48vh;
+  justify-self: center;
+  border-radius: 8px;
+}
+.texto {                                 /* pré-visualização de arquivos de texto/código */
+  margin: 0;
+  padding: 12px;
+  max-height: 48vh;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  font: 12.5px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace;
+  white-space: pre-wrap;                 /* quebra linhas longas em vez de criar rolagem lateral */
+  overflow-wrap: anywhere;
+}
 
-/* ---------- Barra de tarefas ---------- */
-#taskbar {
+
+/* ---------- 6. BARRA DE TAREFAS ---------- */
+#barra-de-tarefas {
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  height: var(--bar-h);
+  height: var(--altura-barra);
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 10px;
   background: rgba(10, 22, 28, .86);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);             /* efeito de vidro fosco */
   border-top: 1px solid rgba(255, 255, 255, .08);
-  z-index: 9999;
+  z-index: 9999;                           /* sempre acima das janelas */
 }
-.start {
+.inicio {
   font-weight: 700;
   font-size: 13.5px;
   padding: 6px 12px;
@@ -197,14 +326,10 @@ body {
   background: rgba(25, 167, 154, .22);
   white-space: nowrap;
 }
-#taskbar-apps {
-  flex: 1;
-  display: flex;
-  gap: 6px;
-  min-width: 0;
-  overflow: hidden;
-}
-.task {
+
+/* Área dos botões das janelas abertas (ocupa o espaço que sobra). */
+#tarefas { flex: 1; display: flex; gap: 6px; min-width: 0; overflow: hidden; }
+.tarefa {
   all: unset;
   box-sizing: border-box;
   max-width: 170px;
@@ -217,37 +342,51 @@ body {
   cursor: pointer;
   background: rgba(255, 255, 255, .07);
 }
-.task:hover { background: rgba(255, 255, 255, .14); }
-.task.active { background: rgba(25, 167, 154, .35); }
-.task:focus-visible { outline: 2px solid var(--accent); }
+.tarefa:hover { background: rgba(255, 255, 255, .14); }
+.tarefa.ativa { background: rgba(25, 167, 154, .35); }
+.tarefa:focus-visible { outline: 2px solid var(--destaque); }
 
-.search input {
+/* Selo de estado: verde = lista ao vivo; amarelo = manifesto (foto da pasta). */
+.selo {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, .08);
+  color: var(--texto-suave);
+}
+.selo.vivo { background: rgba(46, 204, 113, .18); color: #7be3a4; }
+.selo.estatico { background: rgba(241, 196, 15, .16); color: #f1d466; }
+.selo.erro { background: rgba(231, 76, 60, .2); color: #ff9d92; }
+
+.busca input {
   width: 240px;
   padding: 7px 12px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, .15);
   background: rgba(255, 255, 255, .08);
-  color: var(--ink);
+  color: var(--texto);
   font-size: 13px;
 }
-.search input::placeholder { color: var(--ink-dim); }
-.search input:focus { outline: 2px solid var(--accent); }
+.busca input::placeholder { color: var(--texto-suave); }
+.busca input:focus { outline: 2px solid var(--destaque); }
 
-#clock { font-size: 12.5px; color: var(--ink-dim); white-space: nowrap; }
+#relogio { font-size: 12.5px; color: var(--texto-suave); white-space: nowrap; }
 
-/* ---------- Telas pequenas ---------- */
+
+/* ---------- 7. TELAS PEQUENAS E ANIMAÇÕES ---------- */
+
+/* Em telas estreitas: esconde itens secundários e abre as janelas quase em tela cheia.
+   "!important" é necessário porque o JavaScript define a posição da janela direto no
+   elemento (estilo inline), que normalmente ganha de qualquer regra deste arquivo. */
 @media (max-width: 720px) {
-  .start { display: none; }
-  .search input { width: 150px; }
-  #clock { display: none; }
-  .win {
-    left: 12px !important;
-    right: 12px;
-    width: auto;
-  }
+  .inicio, #relogio { display: none; }
+  .busca input { width: 140px; }
+  .janela { left: 12px !important; right: 12px; width: auto; }
 }
 
+/* Animação curta de abertura - só para quem não pediu "menos movimento" no sistema. */
 @media (prefers-reduced-motion: no-preference) {
-  .win { animation: pop .14s ease-out; }
-  @keyframes pop { from { opacity: 0; transform: scale(.97); } }
+  .janela { animation: abrir .14s ease-out; }
+  @keyframes abrir { from { opacity: 0; transform: scale(.97); } }
 }

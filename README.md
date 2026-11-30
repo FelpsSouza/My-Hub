@@ -1,99 +1,62 @@
 # Meu Hub
 
-Site estático pessoal que serve como hub de projetos e portfólio de TI.
-Por enquanto existe só a base de arquivos, sem hospedagem.
+Site estático pessoal em formato de **área de trabalho** (desktop) para guardar
+e consultar minhas apostilas de estudo. Cada arquivo ou pasta colocado em
+`apostilas/` vira um ícone sozinho, sem cadastro e sem editar código.
 
-## Estado atual
+Por enquanto é só a base de arquivos: não há hospedagem. Funciona no seu
+computador, com o código todo comentado para estudo e manutenção.
 
-- **Área de trabalho de apostilas** (`index.html`): página em estilo desktop,
-  onde cada apostila de estudo é um ícone. Clique no ícone para abrir uma
-  janela com descrição, tags e o link para o arquivo.
+## Início rápido
 
-## Estrutura
+```bash
+cd meu-hub
+python3 servidor.py          # no Windows: py servidor.py
+```
+
+Abra **http://localhost:8000** no navegador. Pronto.
+
+Para adicionar uma apostila, copie o arquivo (ou uma pasta inteira) para dentro
+de `apostilas/`. O ícone aparece sozinho em poucos segundos.
+
+## O que tem aqui
 
 ```
 meu-hub/
-├── index.html            # página desktop
-├── adicionar.py          # importa um arquivo/link e registra a apostila
+├── index.html              Esqueleto da página (comentado)
+├── servidor.py             Servidor local + gerador do manifesto (comentado)
+├── apostilas/              ← COLOQUE SEUS ARQUIVOS E PASTAS AQUI
 ├── assets/
-│   ├── css/desktop.css   # visual (papel de parede, ícones, janelas, barra de tarefas)
-│   └── js/desktop.js     # lógica (ícones, janelas arrastáveis, busca, relógio)
+│   ├── css/desktop.css     Aparência: cores, ícones, janelas (comentado)
+│   └── js/desktop.js       Lógica da página (comentado)
 ├── data/
-│   └── apostilas.js      # lista das apostilas (edite aqui)
-└── apostilas/            # os arquivos em si (PDF, TXT, HTML...)
+│   └── manifesto.js        "Foto" da pasta apostilas/ (gerado, não edite)
+├── .githooks/pre-commit    Atualiza o manifesto a cada commit
+└── docs/
+    ├── GUIA-DE-USO.md      Como usar o site, passo a passo
+    └── MANUTENCAO.md       Como o código funciona e como alterá-lo
 ```
 
-## Como ver a página
+## Documentação
 
-Abra o `index.html` direto no navegador (duplo clique). Nada precisa ser instalado.
+| Quero…                                              | Leia                                        |
+| --------------------------------------------------- | ------------------------------------------- |
+| Usar o site, adicionar apostilas, resolver problemas | [docs/GUIA-DE-USO.md](docs/GUIA-DE-USO.md)   |
+| Entender ou alterar o código                        | [docs/MANUTENCAO.md](docs/MANUTENCAO.md)     |
 
-Se preferir um servidor local:
+## Resumo das decisões
 
-```bash
-python3 -m http.server 8000
-# depois acesse http://localhost:8000
-```
+- **Ícones automáticos:** o servidor lista `apostilas/` na hora e a página
+  consulta a lista a cada poucos segundos.
+- **Sem servidor também funciona:** abrir o `index.html` por duplo clique usa o
+  `data/manifesto.js`, uma lista gravada pelo comando `python3 servidor.py --gerar`
+  (o hook de commit faz isso sozinho).
+- **Sem dependências:** só Python 3 (biblioteca padrão) e um navegador.
+- **Código sempre comentado:** regra do projeto, em todos os arquivos.
 
-## Como adicionar uma apostila
+## Atenção antes de publicar
 
-### Pelo script (recomendado)
-
-```bash
-# Word, ODT ou RTF: gera o PDF de pré-visualização e guarda o original para baixar
-python3 adicionar.py ~/Downloads/gramatica.docx --categoria Idiomas --icone 📗 --tags inglês,gramática
-
-# PDF ou TXT: só copia e registra
-python3 adicionar.py resumo.pdf --titulo "Resumo de redes" --categoria TI
-
-# Google Docs/Slides/Sheets/Drive: guarda o link e mostra a pré-visualização na janela
-python3 adicionar.py --link "https://docs.google.com/document/d/ID/edit" --titulo "Minhas anotações"
-```
-
-Opções: `--titulo`, `--categoria`, `--icone`, `--descricao`, `--tags a,b,c`, `--sem-pdf`.
-Requisitos: Python 3 e, para converter Word em PDF, o LibreOffice (`soffice`).
-Sem ele a apostila é registrada mesmo assim, só que sem o PDF de pré-visualização.
-
-Para os links do Google aparecerem dentro da janela, o documento precisa estar
-com acesso "qualquer pessoa com o link" e você precisa estar online.
-
-### À mão
-
-1. Coloque o arquivo (de preferência PDF) dentro de `apostilas/`.
-2. Em `data/apostilas.js`, copie um bloco existente e ajuste os campos:
-
-| Campo        | O que é                                                   |
-| ------------ | --------------------------------------------------------- |
-| `id`         | identificador único, sem espaços (ex.: `ingles-book3`)    |
-| `titulo`     | nome que aparece embaixo do ícone                         |
-| `categoria`  | agrupamento (ex.: `Idiomas`, `Programação`)               |
-| `icone`      | um emoji                                                  |
-| `descricao`  | texto curto que aparece na janela                         |
-| `arquivo`    | caminho relativo, ex.: `apostilas/ingles-book3.pdf`       |
-| `original`   | (opcional) arquivo editável para baixar, ex.: o `.docx`   |
-| `link`       | (opcional) link do Google Docs/Slides/Sheets/Drive        |
-| `tags`       | lista de palavras para a busca                            |
-| `atualizado` | data no formato `AAAA-MM-DD`                              |
-
-PDFs e links do Google aparecem com pré-visualização dentro da janela.
-
-> O navegador não abre `.docx` sozinho, por isso o script gera um PDF ao lado do
-> original. Depois que o site for hospedado, dá para exibir o `.docx` direto com
-> o visualizador do Google/Microsoft (exige endereço público) ou com uma
-> biblioteca JavaScript.
-
-## Versionamento
-
-```bash
-git add .
-git commit -m "feat: descreva a mudança"
-```
-
-Sugestão de mensagens: `feat:` (novidade), `fix:` (correção), `docs:` (texto),
-`content:` (novas apostilas).
-
-## Atenção
-
-Este repositório é pensado para conteúdo **público** no futuro. Não coloque aqui
-tokens, chaves de API, URLs de webhooks do n8n nem apostilas com direitos
-autorais de terceiros que você não possa compartilhar. O `.gitignore` já ignora
-`.env` e chaves, mas confira antes de cada `git push`.
+Tudo dentro de `apostilas/` vai para o repositório. Se o repositório for público
+(ou o site for hospedado), as apostilas ficam públicas. Não coloque ali tokens,
+chaves de API, URLs de webhooks do n8n nem material de terceiros que você não
+possa compartilhar.

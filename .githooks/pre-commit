@@ -1,0 +1,28 @@
+#!/bin/sh
+# =============================================================================
+# .githooks/pre-commit
+# -----------------------------------------------------------------------------
+# O git executa este script automaticamente ANTES de cada commit.
+#
+# O que ele faz: regenera data/manifesto.js (a "foto" da pasta apostilas/) e
+# inclui o arquivo no commit. Assim, todo arquivo ou pasta que você adicionou
+# em apostilas/ já vai para o commit junto com o manifesto atualizado, e o
+# site hospedado (ou aberto por duplo clique) mostra os ícones corretos.
+#
+# Ativação (UMA vez por cópia do repositório):
+#       git config core.hooksPath .githooks
+#
+# Este hook NUNCA bloqueia o commit: se algo falhar, só avisa.
+# =============================================================================
+
+# Vai para a raiz do repositório, de onde quer que o commit tenha sido feito.
+cd "$(git rev-parse --show-toplevel)" || exit 0
+
+if command -v python3 >/dev/null 2>&1; then
+    # Gera o manifesto; se der certo, adiciona ao commit em andamento.
+    python3 servidor.py --gerar && git add data/manifesto.js
+else
+    echo "aviso: python3 não encontrado; data/manifesto.js não foi atualizado."
+fi
+
+exit 0

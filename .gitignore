@@ -19,3 +19,7 @@ secrets/
 node_modules/
 dist/
 .cache/
+
+# Python
+__pycache__/
+*.pyc

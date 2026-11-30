@@ -1,28 +1,69 @@
 <!doctype html>
+<!--
+  index.html - estrutura da página "área de trabalho" do Meu Hub
+  =============================================================
+  Este arquivo só define o ESQUELETO da página (onde ficam os ícones, as
+  janelas e a barra de tarefas). Tudo o que aparece dentro desses blocos é
+  criado pelo JavaScript em assets/js/desktop.js, a partir da lista de arquivos
+  da pasta apostilas/.
+
+  Para entender o conjunto, veja docs/MANUTENCAO.md.
+-->
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <!-- Faz a página se ajustar bem em telas de celular -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Meu Hub · Apostilas</title>
   <meta name="description" content="Área de trabalho com as minhas apostilas de estudo.">
+
+  <!-- Ícone da aba: um emoji desenhado direto aqui (data URI). Sem isso, o navegador
+       pede um arquivo /favicon.ico que não existe e gera um erro 404 no console. -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+
+  <!-- Visual: cores, ícones, janelas e barra de tarefas -->
   <link rel="stylesheet" href="assets/css/desktop.css">
 </head>
 <body>
-  <main id="desktop" aria-label="Área de trabalho com apostilas">
-    <p id="empty" class="empty" hidden>Nenhuma apostila encontrada.</p>
+
+  <!-- ÁREA DE TRABALHO: o "papel de parede" onde tudo acontece -->
+  <main id="area-de-trabalho" aria-label="Área de trabalho com apostilas">
+
+    <!-- Aqui o JavaScript coloca um ícone para cada arquivo/pasta de apostilas/ -->
+    <div id="icones"></div>
+
+    <!-- Mensagem exibida quando não há nada para mostrar (pasta vazia, busca sem resultado, erro) -->
+    <p id="vazio" hidden></p>
+
+    <!-- Camada onde as janelas abertas são desenhadas, por cima dos ícones -->
+    <div id="janelas"></div>
   </main>
 
-  <footer id="taskbar">
-    <div class="start" aria-hidden="true">📚 Apostilas</div>
-    <div id="taskbar-apps" role="tablist" aria-label="Janelas abertas"></div>
-    <label class="search">
-      <span class="sr-only">Buscar apostilas</span>
-      <input id="search" type="search" placeholder="Buscar apostila, tag ou categoria…" autocomplete="off">
+  <!-- BARRA DE TAREFAS: janelas abertas, estado da conexão, busca e relógio -->
+  <footer id="barra-de-tarefas">
+    <div class="inicio" aria-hidden="true">📚 Apostilas</div>
+
+    <!-- Um botão por janela aberta (criados pelo JavaScript) -->
+    <div id="tarefas" aria-label="Janelas abertas"></div>
+
+    <!-- Selo que diz se a lista de arquivos é "ao vivo" (servidor) ou do manifesto -->
+    <span id="selo" class="selo"></span>
+
+    <label class="busca">
+      <span class="so-leitor">Buscar apostilas</span>
+      <input id="busca" type="search" placeholder="Buscar em todas as pastas…" autocomplete="off">
     </label>
-    <time id="clock"></time>
+
+    <time id="relogio"></time>
   </footer>
 
-  <script src="data/apostilas.js"></script>
+  <!--
+    SCRIPTS (a ordem importa):
+    1) data/manifesto.js  -> define window.MANIFESTO (foto da pasta apostilas/).
+                             Só é usado quando o servidor não está disponível.
+    2) assets/js/desktop.js -> toda a lógica da página.
+  -->
+  <script src="data/manifesto.js"></script>
   <script src="assets/js/desktop.js"></script>
 </body>
 </html>

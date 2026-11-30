@@ -1,0 +1,14 @@
+Bem-vindo ao Meu Hub!
+
+Tudo o que está dentro da pasta "apostilas" aparece aqui como ícone.
+
+Para adicionar uma apostila:
+  1. Copie o arquivo (PDF, Word, texto, imagem...) ou uma pasta inteira para
+     a pasta "apostilas" do projeto.
+  2. Pronto: o ícone aparece sozinho em poucos segundos (com o servidor ligado:
+     python3 servidor.py).
+
+Pastas viram ícones de pasta; clique para navegar dentro delas.
+Pode apagar este arquivo e a pasta "Exemplo de pasta" quando quiser.
+
+Documentação completa: docs/GUIA-DE-USO.md
