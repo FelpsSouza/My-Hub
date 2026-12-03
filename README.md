@@ -1,62 +1,39 @@
-# Meu Hub
+# FS Digital
 
-Site estático pessoal em formato de **área de trabalho** (desktop) para guardar
-e consultar minhas apostilas de estudo. Cada arquivo ou pasta colocado em
-`apostilas/` vira um ícone sozinho, sem cadastro e sem editar código.
+Site pessoal estático (HTML + CSS + JavaScript, sem frameworks) com duas páginas:
 
-Por enquanto é só a base de arquivos: não há hospedagem. Funciona no seu
-computador, com o código todo comentado para estudo e manutenção.
+| Aba (barra lateral) | Endereço | O que é |
+|---|---|---|
+| **Sobre mim** | `#/sobre-mim` | Página inicial: sua landing page / currículo (hoje é um modelo com texto de exemplo). |
+| **Meu Hub** | `#/meu-hub` | Uma "tela de celular": cada arquivo/pasta de `apostilas/` vira um ícone editável. |
 
-## Início rápido
+Além disso: **cabeçalho** (logo, slogan, links e busca) e **barra lateral** com blocos de exemplo (lorem ipsum) para você preencher depois. No celular a barra lateral vira uma gaveta aberta pelo botão ☰.
+
+## Começando
 
 ```bash
-cd meu-hub
-python3 servidor.py          # no Windows: py servidor.py
+python3 servidor.py          # abra http://localhost:8000
 ```
 
-Abra **http://localhost:8000** no navegador. Pronto.
+Sem servidor também funciona: dê duplo clique em `index.html` (modo "manifesto", só leitura; veja o guia).
 
-Para adicionar uma apostila, copie o arquivo (ou uma pasta inteira) para dentro
-de `apostilas/`. O ícone aparece sozinho em poucos segundos.
+Coloque arquivos ou pastas em `apostilas/` e os ícones aparecem sozinhos. Para mudar um ícone: **✎ Editar ícones**, botão direito do mouse, ou pressionar e segurar no celular.
 
-## O que tem aqui
+## Onde mexer (resumo)
 
-```
-meu-hub/
-├── index.html              Esqueleto da página (comentado)
-├── servidor.py             Servidor local + gerador do manifesto (comentado)
-├── apostilas/              ← COLOQUE SEUS ARQUIVOS E PASTAS AQUI
-├── assets/
-│   ├── css/desktop.css     Aparência: cores, ícones, janelas (comentado)
-│   └── js/desktop.js       Lógica da página (comentado)
-├── data/
-│   └── manifesto.js        "Foto" da pasta apostilas/ (gerado, não edite)
-├── .githooks/pre-commit    Atualiza o manifesto a cada commit
-└── docs/
-    ├── GUIA-DE-USO.md      Como usar o site, passo a passo
-    └── MANUTENCAO.md       Como o código funciona e como alterá-lo
-```
+| Quero... | Arquivo |
+|---|---|
+| Trocar o logo | `assets/img/logo-fs-digital.svg` (mesmo nome) |
+| Escrever minha landing | `index.html`, dentro de `<section id="pagina-sobre-mim">` |
+| Mudar textos da barra lateral e do cabeçalho | `index.html` |
+| Mudar cores e medidas | `assets/css/base.css` (variáveis no topo) |
+| Estilo da landing / do Hub | `assets/css/sobre-mim.css` / `assets/css/hub.css` |
+| Ícones personalizados (gerado) | `data/icones.js` |
+| Imagens para usar como ícone | `assets/img/icones/` |
 
 ## Documentação
 
-| Quero…                                              | Leia                                        |
-| --------------------------------------------------- | ------------------------------------------- |
-| Usar o site, adicionar apostilas, resolver problemas | [docs/GUIA-DE-USO.md](docs/GUIA-DE-USO.md)   |
-| Entender ou alterar o código                        | [docs/MANUTENCAO.md](docs/MANUTENCAO.md)     |
+- [`docs/GUIA-DE-USO.md`](docs/GUIA-DE-USO.md): passo a passo de uso (leia primeiro).
+- [`docs/MANUTENCAO.md`](docs/MANUTENCAO.md): como o código funciona e como alterá-lo.
 
-## Resumo das decisões
-
-- **Ícones automáticos:** o servidor lista `apostilas/` na hora e a página
-  consulta a lista a cada poucos segundos.
-- **Sem servidor também funciona:** abrir o `index.html` por duplo clique usa o
-  `data/manifesto.js`, uma lista gravada pelo comando `python3 servidor.py --gerar`
-  (o hook de commit faz isso sozinho).
-- **Sem dependências:** só Python 3 (biblioteca padrão) e um navegador.
-- **Código sempre comentado:** regra do projeto, em todos os arquivos.
-
-## Atenção antes de publicar
-
-Tudo dentro de `apostilas/` vai para o repositório. Se o repositório for público
-(ou o site for hospedado), as apostilas ficam públicas. Não coloque ali tokens,
-chaves de API, URLs de webhooks do n8n nem material de terceiros que você não
-possa compartilhar.
+Todo o código é comentado em português para estudo e manutenção manual.

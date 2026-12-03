@@ -1,0 +1,15 @@
+Imagens de ícones personalizados
+================================
+
+Esta pasta é o lugar sugerido para guardar as imagens que você quiser usar como
+ícone de um arquivo ou pasta do Meu Hub.
+
+Como usar:
+  1. Coloque aqui a imagem (PNG, JPG, GIF, WEBP, SVG ou AVIF). Ideal: quadrada,
+     de pelo menos 128 x 128 px.
+  2. No Meu Hub, clique em "Editar ícones", escolha o item e, no campo
+     "Imagem (opcional)", digite o caminho, por exemplo:
+         assets/img/icones/meu-icone.png
+  3. Salve. A imagem passa a ser o ícone (ela substitui o emoji).
+
+Este arquivo pode ser apagado. Ele só existe para a pasta aparecer no projeto.

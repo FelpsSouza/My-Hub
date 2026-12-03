@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  favicon.svg  -  ícone da aba do navegador (as iniciais "FS").
+  Troque por um ícone seu quando tiver o logo definitivo (mantenha o nome do
+  arquivo ou altere o <link rel="icon"> no index.html).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#19a79a"/>
+  <text x="32" y="43" text-anchor="middle" font-family="system-ui, 'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="800" fill="#06322e">FS</text>
+</svg>

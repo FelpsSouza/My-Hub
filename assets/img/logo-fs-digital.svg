@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  logo-fs-digital.svg  -  PLACEHOLDER do logo "FS Digital"
+  ========================================================
+  Este arquivo é só um espaço reservado: ele aparece no cabeçalho do site
+  (index.html, dentro de <a class="marca">) enquanto você não tem o logo final.
+
+  COMO TROCAR PELO SEU LOGO
+    Opção A (mais simples): salve o seu logo com ESTE MESMO NOME
+            (assets/img/logo-fs-digital.svg) por cima deste arquivo.
+    Opção B: coloque o logo em outro arquivo (ex.: assets/img/logo.png) e altere
+            o atributo src da tag <img class="marca-logo"> no index.html.
+
+  DICAS PARA O LOGO
+    - Formato: SVG (nítido em qualquer tela) ou PNG com fundo transparente.
+    - Proporção: o cabeçalho exibe o logo com 40 px de altura (32 px no celular)
+      e largura automática. Um logo horizontal, cerca de 4 vezes mais largo que
+      alto (como este, 240 x 60), fica ótimo.
+    - O fundo do cabeçalho é ESCURO (#12262e): use um logo claro ou colorido.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 240 60" role="img" aria-label="FS Digital">
+  <!-- Moldura tracejada: indica visualmente que é um espaço reservado -->
+  <rect x="1.5" y="1.5" width="237" height="57" rx="12" fill="none" stroke="#19a79a" stroke-width="2" stroke-dasharray="7 5"/>
+  <!-- Quadrado com as iniciais -->
+  <rect x="10" y="10" width="40" height="40" rx="11" fill="#19a79a"/>
+  <text x="30" y="36" text-anchor="middle" font-family="system-ui, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="800" fill="#06322e">FS</text>
+  <!-- Nome e aviso -->
+  <text x="60" y="30" font-family="system-ui, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="700" fill="#e8f1f2">FS Digital</text>
+  <text x="60" y="46" font-family="system-ui, 'Segoe UI', Roboto, sans-serif" font-size="9.5" fill="#9db4b8">logo placeholder · substitua este arquivo</text>
+</svg>

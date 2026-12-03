@@ -1,0 +1,85 @@
+/* ==========================================================================
+   sobre-mim.css - estilos da landing page da aba "Sobre mim"
+   --------------------------------------------------------------------------
+   Todas as classes daqui começam com "lp-" (landing page), para não se
+   misturarem com o resto do site. O conteúdo de exemplo (placeholder) está em
+   index.html, dentro de #pagina-sobre-mim. Ao criar a sua landing, você pode:
+     - reaproveitar estas classes (lp-topo, lp-secao, lp-cartoes...), ou
+     - criar classes novas AQUI, no fim do arquivo.
+   Variáveis de cor (--destaque, --texto...) vêm do base.css.
+   ========================================================================== */
+
+/* Coluna central: largura máxima de leitura confortável. */
+.lp {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+  display: grid;
+  gap: 40px;
+}
+
+/* Faixa que avisa que o conteúdo é de exemplo. APAGUE-A junto com o texto de exemplo. */
+.lp-aviso {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px dashed rgba(241, 196, 15, .5);
+  border-radius: 10px;
+  background: rgba(241, 196, 15, .08);
+  color: #f1d466;
+  font-size: 13px;
+}
+.lp-aviso code { color: inherit; }
+
+/* Topo (hero): foto à esquerda, texto à direita. */
+.lp-topo { display: grid; grid-template-columns: 180px 1fr; gap: 32px; align-items: center; }
+
+/* Espaço reservado para a foto. Para usar a sua: troque este <div> por
+   <img class="lp-foto" src="assets/img/sua-foto.jpg" alt="Foto de ..."> */
+.lp-foto {
+  width: 180px; height: 180px;
+  display: grid; place-items: center;
+  border: 2px dashed rgba(25, 167, 154, .6);
+  border-radius: 50%;
+  background: rgba(25, 167, 154, .08);
+  color: var(--destaque);
+  font-weight: 800; letter-spacing: .12em;
+  object-fit: cover;              /* se for <img>, recorta sem deformar */
+}
+
+.lp-etiqueta { margin: 0 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--destaque); }
+.lp h1 { margin: 0 0 12px; font-size: clamp(30px, 5vw, 46px); line-height: 1.1; }
+.lp-destaque { margin: 0 0 20px; font-size: 17px; line-height: 1.6; color: var(--texto-suave); max-width: 56ch; }
+.lp-botoes { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Seções (Sobre, Habilidades, Projetos...). */
+.lp-secao h2 { margin: 0 0 14px; font-size: 22px; }
+.lp-secao h2::after { content: ""; display: block; width: 44px; height: 3px; margin-top: 8px; border-radius: 3px; background: var(--destaque); }
+.lp-secao p { margin: 0; line-height: 1.7; color: var(--texto-suave); max-width: 70ch; }
+
+/* "Etiquetas" de habilidades. */
+.lp-chips { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.lp-chips li { padding: 7px 14px; border-radius: 999px; background: var(--superficie-2); border: 1px solid var(--linha); font-size: 13.5px; }
+
+/* Cartões de projetos: quantas colunas couberem (mínimo 220px cada). */
+.lp-cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.lp-cartao { padding: 18px; border-radius: 16px; background: var(--superficie-2); border: 1px solid var(--linha); }
+.lp-cartao-icone { font-size: 28px; }
+.lp-cartao h3 { margin: 10px 0 6px; font-size: 16px; }
+.lp-cartao p { font-size: 14px; }
+
+/* Linha do tempo (experiência). */
+.lp-linha-do-tempo { margin: 0; padding: 0 0 0 18px; list-style: none; border-left: 2px solid var(--linha); display: grid; gap: 22px; }
+.lp-linha-do-tempo li { position: relative; display: grid; gap: 2px; }
+.lp-linha-do-tempo li::before { content: ""; position: absolute; left: -25px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--destaque); }
+.lp-linha-do-tempo span { font-size: 13px; color: var(--texto-suave); }
+.lp-linha-do-tempo p { font-size: 14px; }
+
+.lp-contatos { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; color: var(--texto-suave); }
+
+/* Celular: o topo vira uma coluna, com a foto centralizada. */
+@media (max-width: 640px) {
+  .lp { padding: 20px 16px 56px; gap: 32px; }
+  .lp-topo { grid-template-columns: 1fr; gap: 20px; justify-items: center; text-align: center; }
+  .lp-foto { width: 140px; height: 140px; }
+  .lp-botoes { justify-content: center; }
+}

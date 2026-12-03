@@ -1,69 +1,329 @@
 <!doctype html>
 <!--
-  index.html - estrutura da página "área de trabalho" do Meu Hub
-  =============================================================
-  Este arquivo só define o ESQUELETO da página (onde ficam os ícones, as
-  janelas e a barra de tarefas). Tudo o que aparece dentro desses blocos é
-  criado pelo JavaScript em assets/js/desktop.js, a partir da lista de arquivos
-  da pasta apostilas/.
+  index.html - estrutura do site "FS Digital"
+  ===========================================
+  Este arquivo define TODO o esqueleto do site, que é uma página única com duas
+  "páginas" internas (alternadas pelas abas da barra lateral, sem recarregar):
 
-  Para entender o conjunto, veja docs/MANUTENCAO.md.
+      #/sobre-mim  ->  landing page de apresentação (página inicial)
+      #/meu-hub    ->  Meu Hub: ícones estilo celular com as suas apostilas
+
+  MAPA DO ARQUIVO (procure pelos títulos em maiúsculas):
+    1. CABEÇALHO ............. logo (placeholder), slogan e links (lorem ipsum), busca
+    2. BARRA LATERAL ......... as abas "Sobre mim" e "Meu Hub" + blocos placeholder
+    3. PÁGINA SOBRE MIM ...... a landing page (placeholder: SUBSTITUA pelo seu conteúdo)
+    4. PÁGINA MEU HUB ........ a grade de ícones (preenchida pelo hub.js)
+    5. JANELAS (FOLHAS) ...... pasta, arquivo e editor de ícone (abertos pelo hub.js)
+    6. SCRIPTS
+
+  Tudo que está marcado como PLACEHOLDER é texto de exemplo (lorem ipsum) feito
+  para você editar. Veja docs/GUIA-DE-USO.md (seção "Personalizando o site").
 -->
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <!-- Faz a página se ajustar bem em telas de celular -->
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Meu Hub · Apostilas</title>
-  <meta name="description" content="Área de trabalho com as minhas apostilas de estudo.">
+  <!-- Faz a página se ajustar às telas de celular; viewport-fit=cover usa a tela toda em iPhones com "notch" -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FS Digital</title> <!-- o layout.js troca por "Sobre mim · FS Digital" etc. ao mudar de aba -->
+  <meta name="description" content="FS Digital: apresentação profissional e hub de projetos e apostilas.">
+  <meta name="theme-color" content="#12262e"> <!-- cor da barra do navegador no celular -->
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 
-  <!-- Ícone da aba: um emoji desenhado direto aqui (data URI). Sem isso, o navegador
-       pede um arquivo /favicon.ico que não existe e gera um erro 404 no console. -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
-
-  <!-- Visual: cores, ícones, janelas e barra de tarefas -->
-  <link rel="stylesheet" href="assets/css/desktop.css">
+  <!-- Estilos: base = cabeçalho/lateral/botões; sobre-mim = landing; hub = ícones e janelas -->
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/sobre-mim.css">
+  <link rel="stylesheet" href="assets/css/hub.css">
 </head>
 <body>
 
-  <!-- ÁREA DE TRABALHO: o "papel de parede" onde tudo acontece -->
-  <main id="area-de-trabalho" aria-label="Área de trabalho com apostilas">
+  <!-- Atalho para quem navega pelo teclado pular direto ao conteúdo (acessibilidade) -->
+  <a class="pular" href="#conteudo" data-sem-rota>Pular para o conteúdo</a>
 
-    <!-- Aqui o JavaScript coloca um ícone para cada arquivo/pasta de apostilas/ -->
-    <div id="icones"></div>
 
-    <!-- Mensagem exibida quando não há nada para mostrar (pasta vazia, busca sem resultado, erro) -->
-    <p id="vazio" hidden></p>
+  <!-- ======================================================================
+       1. CABEÇALHO
+       ====================================================================== -->
+  <header id="cabecalho" class="cabecalho">
 
-    <!-- Camada onde as janelas abertas são desenhadas, por cima dos ícones -->
-    <div id="janelas"></div>
-  </main>
+    <!-- Botão que abre a barra lateral no celular (escondido no computador) -->
+    <button id="btn-menu" class="btn-menu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="lateral">☰</button>
 
-  <!-- BARRA DE TAREFAS: janelas abertas, estado da conexão, busca e relógio -->
-  <footer id="barra-de-tarefas">
-    <div class="inicio" aria-hidden="true">📚 Apostilas</div>
+    <!-- LOGO: troque o arquivo assets/img/logo-fs-digital.svg pelo seu logo
+         (instruções dentro do próprio arquivo). Clicar leva à página inicial. -->
+    <a class="marca" href="#/sobre-mim" aria-label="FS Digital - página inicial">
+      <img class="marca-logo" src="assets/img/logo-fs-digital.svg" alt="FS Digital" width="160" height="40">
+    </a>
 
-    <!-- Um botão por janela aberta (criados pelo JavaScript) -->
-    <div id="tarefas" aria-label="Janelas abertas"></div>
+    <!-- PLACEHOLDER: slogan (some no celular) -->
+    <p class="cabecalho-slogan">Lorem ipsum dolor sit amet</p>
 
-    <!-- Selo que diz se a lista de arquivos é "ao vivo" (servidor) ou do manifesto -->
-    <span id="selo" class="selo"></span>
+    <!-- PLACEHOLDER: links futuros do cabeçalho (sem destino por enquanto; some no celular).
+         Para ativá-los, troque <a class="cabecalho-link"> por <a class="cabecalho-link" href="...">. -->
+    <nav class="cabecalho-links" aria-label="Links do cabeçalho (placeholder)">
+      <a class="cabecalho-link">Lorem</a>
+      <a class="cabecalho-link">Ipsum</a>
+      <a class="cabecalho-link">Dolor</a>
+    </nav>
 
+    <!-- Busca do Meu Hub (funcional): ao digitar, o site vai para a aba Meu Hub -->
     <label class="busca">
-      <span class="so-leitor">Buscar apostilas</span>
-      <input id="busca" type="search" placeholder="Buscar em todas as pastas…" autocomplete="off">
+      <span class="so-leitor">Buscar no Meu Hub</span>
+      <input id="busca" type="search" placeholder="Buscar no Meu Hub…" autocomplete="off">
     </label>
+  </header>
 
-    <time id="relogio"></time>
-  </footer>
 
-  <!--
-    SCRIPTS (a ordem importa):
-    1) data/manifesto.js  -> define window.MANIFESTO (foto da pasta apostilas/).
-                             Só é usado quando o servidor não está disponível.
-    2) assets/js/desktop.js -> toda a lógica da página.
-  -->
+  <div class="corpo-site">
+
+    <!-- Fundo escurecido atrás da barra lateral aberta (só no celular) -->
+    <div id="fundo-lateral" class="fundo-lateral" hidden></div>
+
+
+    <!-- ====================================================================
+         2. BARRA LATERAL (à esquerda)
+         ==================================================================== -->
+    <aside id="lateral" class="lateral" aria-label="Menu lateral">
+
+      <!-- As DUAS ABAS. O atributo href define a rota; o layout.js marca a aba ativa. -->
+      <nav class="abas" aria-label="Seções do site">
+        <a id="aba-sobre-mim" class="aba" href="#/sobre-mim"><span class="aba-icone" aria-hidden="true">👤</span>Sobre mim</a>
+        <a id="aba-meu-hub" class="aba" href="#/meu-hub"><span class="aba-icone" aria-hidden="true">📱</span>Meu Hub</a>
+      </nav>
+
+      <!-- PLACEHOLDER: blocos para dados futuros (texto de exemplo em lorem ipsum) -->
+      <section class="lateral-bloco" aria-labelledby="lat-titulo-1">
+        <h2 id="lat-titulo-1" class="lateral-titulo">Lorem ipsum</h2>
+        <p class="lateral-texto">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.</p>
+      </section>
+
+      <section class="lateral-bloco" aria-labelledby="lat-titulo-2">
+        <h2 id="lat-titulo-2" class="lateral-titulo">Dolor sit amet</h2>
+        <ul class="lateral-lista">
+          <li>Consectetur adipiscing</li>
+          <li>Sed do eiusmod</li>
+          <li>Tempor incididunt</li>
+        </ul>
+      </section>
+
+      <section class="lateral-bloco lateral-cartao" aria-labelledby="lat-titulo-3">
+        <h2 id="lat-titulo-3" class="lateral-titulo">Espaço reservado</h2>
+        <p class="lateral-texto">Placeholder para um aviso, contador ou chamada. Ut enim ad minim veniam.</p>
+      </section>
+
+      <p class="lateral-rodape">© FS Digital · placeholder</p>
+    </aside>
+
+
+    <main id="conteudo" class="conteudo" tabindex="-1">
+
+      <!-- ==================================================================
+           3. PÁGINA "SOBRE MIM"  (landing page / currículo - página inicial)
+           ------------------------------------------------------------------
+           PLACEHOLDER: este conteúdo é só um modelo. APAGUE o que está dentro
+           de <div class="lp"> e escreva a sua landing page. Os estilos ficam em
+           assets/css/sobre-mim.css (classes que começam com "lp-").
+           Atenção: links internos usam "#/..." (rotas do site). Para rolar até
+           uma seção da própria página, use o atributo data-rolar="id-da-seção"
+           (veja o botão "Fale comigo" abaixo) em vez de href="#id".
+           ================================================================== -->
+      <section id="pagina-sobre-mim" class="pagina pagina-sobre" aria-labelledby="titulo-sobre">
+        <div class="lp">
+
+          <p class="lp-aviso">Página de exemplo (placeholder). Edite em <code>index.html</code>, seção <code>#pagina-sobre-mim</code>.</p>
+
+          <!-- Topo da landing -->
+          <header class="lp-topo">
+            <div class="lp-foto" role="img" aria-label="Espaço para a sua foto (placeholder)">FOTO</div>
+            <div class="lp-topo-texto">
+              <p class="lp-etiqueta">Lorem ipsum dolor</p>
+              <h1 id="titulo-sobre">Seu Nome Aqui</h1>
+              <p class="lp-destaque">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+              <div class="lp-botoes">
+                <a class="botao" href="#/meu-hub">Ver meu Hub</a>
+                <button class="botao contorno" type="button" data-rolar="lp-contato">Fale comigo</button>
+              </div>
+            </div>
+          </header>
+
+          <section class="lp-secao" aria-labelledby="lp-t-sobre">
+            <h2 id="lp-t-sobre">Sobre</h2>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.</p>
+          </section>
+
+          <section class="lp-secao" aria-labelledby="lp-t-hab">
+            <h2 id="lp-t-hab">Habilidades</h2>
+            <ul class="lp-chips">
+              <li>Lorem</li><li>Ipsum</li><li>Dolor</li><li>Sit amet</li><li>Consectetur</li><li>Adipiscing</li>
+            </ul>
+          </section>
+
+          <section class="lp-secao" aria-labelledby="lp-t-proj">
+            <h2 id="lp-t-proj">Projetos</h2>
+            <div class="lp-cartoes">
+              <article class="lp-cartao"><span class="lp-cartao-icone" aria-hidden="true">🚀</span><h3>Projeto lorem</h3><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></article>
+              <article class="lp-cartao"><span class="lp-cartao-icone" aria-hidden="true">📊</span><h3>Projeto ipsum</h3><p>Sed do eiusmod tempor incididunt ut labore et dolore.</p></article>
+              <article class="lp-cartao"><span class="lp-cartao-icone" aria-hidden="true">🛠️</span><h3>Projeto dolor</h3><p>Ut enim ad minim veniam, quis nostrud exercitation.</p></article>
+            </div>
+          </section>
+
+          <section class="lp-secao" aria-labelledby="lp-t-exp">
+            <h2 id="lp-t-exp">Experiência</h2>
+            <ol class="lp-linha-do-tempo">
+              <li><strong>Cargo lorem ipsum</strong><span>Empresa dolor · 2024 – hoje</span><p>Consectetur adipiscing elit, sed do eiusmod tempor.</p></li>
+              <li><strong>Cargo sit amet</strong><span>Empresa consectetur · 2022 – 2024</span><p>Ut labore et dolore magna aliqua, ut enim ad minim.</p></li>
+            </ol>
+          </section>
+
+          <section id="lp-contato" class="lp-secao" aria-labelledby="lp-t-contato">
+            <h2 id="lp-t-contato">Contato</h2>
+            <ul class="lp-contatos">
+              <li>✉️ email@exemplo.com</li>
+              <li>💼 linkedin.com/in/seu-perfil</li>
+              <li>🐙 github.com/seu-usuario</li>
+            </ul>
+          </section>
+
+        </div>
+      </section>
+
+
+      <!-- ==================================================================
+           4. PÁGINA "MEU HUB"
+           ------------------------------------------------------------------
+           A grade de ícones (#hub-icones) é preenchida pelo hub.js com um
+           ícone para cada arquivo/pasta de apostilas/.
+           ================================================================== -->
+      <section id="pagina-meu-hub" class="pagina pagina-hub" aria-labelledby="titulo-hub" hidden>
+        <div class="hub">
+
+          <div class="hub-topo">
+            <div>
+              <h1 id="titulo-hub">Meu Hub</h1>
+              <p id="hub-resumo" class="hub-resumo"></p>
+            </div>
+            <div class="hub-acoes">
+              <!-- Selo: verde = lista ao vivo (servidor); amarelo = manifesto (foto da pasta) -->
+              <span id="selo" class="selo"></span>
+              <!-- Liga/desliga o modo de edição: nele, tocar num ícone abre o editor -->
+              <button id="btn-editar" class="botao-vidro" type="button" aria-pressed="false">✎ Editar ícones</button>
+            </div>
+          </div>
+
+          <p id="hub-dica" class="hub-dica" hidden>Modo de edição: toque em um ícone para personalizar. Toque em <strong>Concluir</strong> para sair.</p>
+
+          <!-- Grade de ícones (criada pelo hub.js) -->
+          <div id="hub-icones" class="grade" aria-label="Apostilas"></div>
+
+          <!-- Mensagem de "nada aqui" (pasta vazia, busca sem resultado ou erro) -->
+          <p id="vazio" class="hub-vazio" hidden></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+  <!-- ======================================================================
+       5. JANELAS (chamadas de "folhas"): abrem por cima da página
+       ====================================================================== -->
+
+  <!-- Folha da PASTA: mostra os ícones de dentro de uma pasta (estilo pasta do celular) -->
+  <div id="folha-pasta" class="folha" hidden>
+    <div class="folha-fundo" data-fechar></div>
+    <section class="folha-painel folha-vidro" role="dialog" aria-modal="true" aria-labelledby="pasta-titulo">
+      <header class="folha-topo">
+        <button id="pasta-voltar" class="btn-icone" type="button" aria-label="Voltar uma pasta">‹</button>
+        <h2 id="pasta-titulo" class="folha-titulo"></h2>
+        <button class="btn-icone" type="button" data-fechar aria-label="Fechar">✕</button>
+      </header>
+      <nav id="pasta-migalhas" class="migalhas" aria-label="Caminho da pasta"></nav>
+      <div class="folha-corpo">
+        <div id="pasta-grade" class="grade grade-pasta"></div>
+        <p id="pasta-vazia" class="aviso aviso-escuro" hidden>Esta pasta está vazia.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Folha do ARQUIVO: detalhes e pré-visualização -->
+  <div id="folha-arquivo" class="folha" hidden>
+    <div class="folha-fundo" data-fechar></div>
+    <section class="folha-painel folha-clara" role="dialog" aria-modal="true" aria-labelledby="arquivo-titulo">
+      <header class="folha-topo folha-topo-claro">
+        <h2 id="arquivo-titulo" class="folha-titulo"></h2>
+        <button class="btn-icone" type="button" data-fechar aria-label="Fechar">✕</button>
+      </header>
+      <div id="arquivo-corpo" class="folha-corpo"></div>
+    </section>
+  </div>
+
+  <!-- Folha do EDITOR DE ÍCONE: nome, emoji, cor e imagem do ícone -->
+  <div id="folha-editor" class="folha" hidden>
+    <div class="folha-fundo" data-fechar></div>
+    <form id="ed-form" class="folha-painel folha-clara" role="dialog" aria-modal="true" aria-labelledby="ed-titulo" novalidate>
+      <header class="folha-topo folha-topo-claro">
+        <h2 id="ed-titulo" class="folha-titulo">Editar ícone</h2>
+        <button class="btn-icone" type="button" data-fechar aria-label="Fechar">✕</button>
+      </header>
+
+      <div class="folha-corpo editor">
+        <!-- Pré-visualização ao vivo do ícone que está sendo editado -->
+        <div class="editor-previa">
+          <div id="ed-previa" class="editor-previa-icone"></div>
+          <div class="editor-previa-texto">
+            <strong id="ed-previa-nome"></strong>
+            <span id="ed-caminho" class="meta"></span>
+          </div>
+        </div>
+
+        <label class="campo">
+          <span class="campo-rotulo">Nome exibido</span>
+          <input id="ed-nome" type="text" maxlength="60" autocomplete="off">
+        </label>
+
+        <div class="campo">
+          <label class="campo-rotulo" for="ed-emoji">Ícone (emoji)</label>
+          <input id="ed-emoji" type="text" maxlength="12" autocomplete="off" placeholder="Digite ou cole um emoji">
+          <div id="ed-paleta-emoji" class="paleta-emoji" role="group" aria-label="Emojis sugeridos"></div>
+        </div>
+
+        <div class="campo">
+          <span class="campo-rotulo">Cor de fundo</span>
+          <div id="ed-paleta-cor" class="paleta-cor" role="group" aria-label="Cores sugeridas"></div>
+          <label class="cor-livre">Outra cor <input id="ed-cor" type="color" value="#3e63dd"></label>
+        </div>
+
+        <label class="campo">
+          <span class="campo-rotulo">Imagem (opcional)</span>
+          <input id="ed-imagem" type="text" autocomplete="off" placeholder="assets/img/icones/meu-icone.png">
+          <small class="campo-ajuda">Caminho de uma imagem dentro do projeto (veja assets/img/icones/) ou endereço https://. A imagem substitui o emoji.</small>
+        </label>
+
+        <p id="ed-erro" class="erro" role="alert" hidden></p>
+      </div>
+
+      <footer class="folha-rodape">
+        <button id="ed-restaurar" class="botao contorno" type="button">Restaurar padrão</button>
+        <span class="espaco"></span>
+        <!-- Só aparece quando existem outros itens novos esperando personalização -->
+        <button id="ed-salvar-prox" class="botao contorno" type="button" hidden>Salvar e editar próximo novo</button>
+        <button class="botao" type="submit">Salvar</button>
+      </footer>
+    </form>
+  </div>
+
+  <!-- Avisos rápidos (toasts), por exemplo "Novo item encontrado" -->
+  <div id="avisos" class="avisos" role="status" aria-live="polite"></div>
+
+
+  <!-- ======================================================================
+       6. SCRIPTS (a ordem importa)
+       1) manifesto.js -> window.MANIFESTO: foto da pasta apostilas/ (modo sem servidor)
+       2) icones.js    -> window.ICONES: ícones personalizados salvos
+       3) hub.js       -> toda a lógica do Meu Hub
+       4) layout.js    -> abas, barra lateral no celular e busca do cabeçalho
+       ====================================================================== -->
   <script src="data/manifesto.js"></script>
-  <script src="assets/js/desktop.js"></script>
+  <script src="data/icones.js"></script>
+  <script src="assets/js/hub.js"></script>
+  <script src="assets/js/layout.js"></script>
 </body>
 </html>

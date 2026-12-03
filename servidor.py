@@ -26,6 +26,13 @@ Este arquivo faz DUAS coisas e usa apenas a biblioteca padrão do Python
    index.html, GitHub Pages, etc.). O hook de pre-commit em .githooks/ roda
    este comando antes de cada commit, para o manifesto nunca ficar desatualizado.
 
+3) ÍCONES PERSONALIZADOS (emoji, cor, nome e imagem de cada arquivo/pasta)
+
+   Quando você edita um ícone na página, ela envia a escolha para este servidor
+   (POST /api/icones) e ele grava em data/icones.js. Esse arquivo vai para o git
+   junto com o resto, então a personalização também aparece no site hospedado.
+   Por segurança, só o próprio computador pode editar (veja --editar-na-rede).
+
 Mais detalhes: docs/GUIA-DE-USO.md e docs/MANUTENCAO.md.
 """
 
@@ -34,6 +41,7 @@ import json
 import os
 import re
 import sys
+import threading
 from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -46,8 +54,8 @@ from urllib.parse import unquote, urlsplit
 # Pasta onde está este script = raiz do projeto.
 BASE = Path(__file__).resolve().parent
 
-# Pasta que funciona como "disco" da área de trabalho: tudo que estiver aqui
-# vira ícone. Para mudar o nome, altere também NOME_RAIZ no desktop.js.
+# Pasta que funciona como "disco" do Meu Hub: tudo que estiver aqui
+# vira ícone. Para mudar o nome, altere também NOME_RAIZ no hub.js.
 PASTA = BASE / "apostilas"
 
 # Arquivo gerado pelo comando --gerar.
@@ -55,6 +63,12 @@ MANIFESTO = BASE / "data" / "manifesto.js"
 
 # Texto que marca o começo do JSON dentro do manifesto (usado para gerar e ler).
 PREFIXO_MANIFESTO = "window.MANIFESTO = "
+
+# Arquivo com os ícones personalizados (gravado quando você edita um ícone).
+ICONES = BASE / "data" / "icones.js"
+
+# Texto que marca o começo do JSON dentro de icones.js (usado para gravar e ler).
+PREFIXO_ICONES = "window.ICONES = "
 
 # Nomes que nunca aparecem como ícone (comparados em minúsculas).
 NOMES_IGNORADOS = {".ds_store", "thumbs.db", "desktop.ini"}
@@ -197,11 +211,181 @@ def gerar_manifesto() -> bool:
 
 
 # ---------------------------------------------------------------------------
+# ÍCONES PERSONALIZADOS (data/icones.js)
+# ---------------------------------------------------------------------------
+# Formato do arquivo: um objeto JSON dentro de um .js, igual ao manifesto.
+# A chave é o caminho do item e o valor são os campos que você personalizou:
+#
+#   {
+#     "apostilas/Inglês/Lição 19.pdf": {
+#       "emoji": "📗", "cor": "#12a594", "nome": "Lição 19",
+#       "imagem": "assets/img/icones/licao.png"
+#     }
+#   }
+#
+# Todos os campos são opcionais; o que faltar usa o padrão do tipo de arquivo.
+# Atenção: a chave é o CAMINHO. Se você renomear ou mover o arquivo, o ícone
+# volta ao padrão (a personalização antiga fica sem uso, sem causar problemas).
+
+# O servidor atende vários pedidos ao mesmo tempo; a trava impede que duas
+# gravações simultâneas se misturem e estraguem o arquivo.
+TRAVA_ICONES = threading.Lock()
+
+# Cor aceita: "#" seguido de 6 dígitos hexadecimais (ex.: #12a594).
+COR_VALIDA = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+# Extensões aceitas para imagens de ícone locais.
+EXTENSOES_IMAGEM = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif")
+
+# Tamanho máximo do pedido de gravação (bytes). Um ícone ocupa menos de 1 KB.
+LIMITE_CORPO_POST = 20_000
+
+
+def ler_icones() -> dict:
+    """Lê data/icones.js. Se não existir ou estiver quebrado, devolve {}."""
+    try:
+        texto = ICONES.read_text(encoding="utf-8")
+        inicio = texto.index(PREFIXO_ICONES) + len(PREFIXO_ICONES)
+        dados = json.loads(texto[inicio:].strip().rstrip(";"))
+        return dados if isinstance(dados, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def gravar_icones(icones: dict) -> None:
+    """Grava data/icones.js de forma segura.
+
+    Escrevemos primeiro num arquivo temporário e depois trocamos pelo definitivo
+    (os.replace é atômico): se o computador desligar no meio, o arquivo antigo
+    continua inteiro em vez de ficar pela metade.
+    """
+    cabecalho = (
+        "// ÍCONES PERSONALIZADOS do Meu Hub. Gravado pelo servidor.py quando você\n"
+        "// edita um ícone na página. Pode ser editado à mão com cuidado (é JSON).\n"
+        "// Chave = caminho do item; campos opcionais: emoji, cor, nome, imagem.\n"
+    )
+    ICONES.parent.mkdir(exist_ok=True)
+    temporario = ICONES.with_suffix(".js.tmp")
+    temporario.write_text(
+        cabecalho + PREFIXO_ICONES + json.dumps(icones, ensure_ascii=False, indent=2, sort_keys=True) + ";\n",
+        encoding="utf-8",
+    )
+    os.replace(temporario, ICONES)
+
+
+def garantir_arquivo_icones() -> None:
+    """Cria data/icones.js vazio se ainda não existir (o index.html carrega esse arquivo)."""
+    if not ICONES.exists():
+        gravar_icones({})
+
+
+def imagem_valida(caminho: str) -> bool:
+    """Aceita só um endereço https:// ou um caminho RELATIVO a uma imagem do projeto.
+
+    Rejeita caminhos absolutos, com "..", com "\\" ou com ":" (como "javascript:"
+    ou "file:"), para a imagem nunca apontar para fora do site.
+    """
+    if not caminho or len(caminho) > 300:
+        return False
+    if any(ord(c) < 32 for c in caminho):          # caracteres de controle (quebra de linha etc.)
+        return False
+    if caminho.lower().startswith("https://"):
+        # Endereço externo: precisa ter domínio e não pode ter espaços.
+        return " " not in caminho and bool(urlsplit(caminho).netloc)
+    # Caminho relativo: nada de ":", "..", "\" nem começar com "/".
+    if ":" in caminho or ".." in caminho or "\\" in caminho or caminho.startswith("/"):
+        return False
+    return caminho.lower().endswith(EXTENSOES_IMAGEM)
+
+
+def limpar_dados_icone(dados) -> dict:
+    """Valida e normaliza os campos de um ícone. Campos vazios são descartados.
+
+    Levanta ValueError (com mensagem em português) se algum campo for inválido.
+    Chaves desconhecidas são ignoradas, para o arquivo nunca guardar lixo.
+    """
+    if not isinstance(dados, dict):
+        raise ValueError("os dados do ícone devem ser um objeto")
+    limpo = {}
+
+    emoji = dados.get("emoji")
+    if isinstance(emoji, str) and emoji.strip():
+        emoji = emoji.strip()
+        if len(emoji) > 16 or any(ord(c) < 32 for c in emoji):
+            raise ValueError("emoji inválido")
+        limpo["emoji"] = emoji
+    elif emoji not in (None, ""):
+        raise ValueError("emoji inválido")
+
+    cor = dados.get("cor")
+    if cor not in (None, ""):
+        if not isinstance(cor, str) or not COR_VALIDA.match(cor):
+            raise ValueError("cor inválida (use o formato #rrggbb)")
+        limpo["cor"] = cor.lower()
+
+    nome = dados.get("nome")
+    if isinstance(nome, str) and nome.strip():
+        nome = nome.strip()
+        if len(nome) > 60 or any(ord(c) < 32 for c in nome):
+            raise ValueError("nome inválido (máximo de 60 caracteres)")
+        limpo["nome"] = nome
+    elif nome not in (None, ""):
+        raise ValueError("nome inválido")
+
+    imagem = dados.get("imagem")
+    if imagem not in (None, ""):
+        if not isinstance(imagem, str) or not imagem_valida(imagem.strip()):
+            raise ValueError("imagem inválida (use um caminho relativo do projeto ou um endereço https://)")
+        limpo["imagem"] = imagem.strip()
+
+    return limpo
+
+
+def caminho_de_item_valido(caminho) -> bool:
+    """Confere se o caminho recebido é mesmo de um item que existe em apostilas/."""
+    if not isinstance(caminho, str) or len(caminho) > 500 or "\\" in caminho:
+        return False
+    partes = caminho.split("/")
+    if partes[0] != PASTA.name or len(partes) < 2:
+        return False
+    if any(p in ("", ".", "..") or deve_ignorar(p) for p in partes):
+        return False
+    alvo = BASE / caminho
+    try:
+        return PASTA in alvo.resolve().parents and alvo.exists()
+    except OSError:
+        return False
+
+
+def atualizar_icone(caminho, dados) -> dict:
+    """Grava (ou apaga, se dados for None/vazio) a personalização de um item.
+
+    Devolve o dicionário COMPLETO de ícones já atualizado, para a página
+    sincronizar de uma vez.
+    """
+    if not caminho_de_item_valido(caminho):
+        raise ValueError("item não encontrado em apostilas/")
+    limpo = None if dados is None else limpar_dados_icone(dados)
+    with TRAVA_ICONES:
+        icones = ler_icones()
+        if limpo:
+            icones[caminho] = limpo
+        else:
+            icones.pop(caminho, None)   # volta ao padrão
+        gravar_icones(icones)
+        return icones
+
+
+# ---------------------------------------------------------------------------
 # SERVIDOR HTTP
 # ---------------------------------------------------------------------------
 
 class ManipuladorDoHub(SimpleHTTPRequestHandler):
-    """Entrega os arquivos do projeto e responde à rota especial /api/arvore."""
+    """Entrega os arquivos do projeto e responde às rotas /api/arvore e /api/icones."""
+
+    # Se False (padrão), só quem acessa pelo próprio computador pode editar ícones.
+    # É ligado pela opção --editar-na-rede (veja a função principal).
+    editar_na_rede = False
 
     def __init__(self, *args, **kwargs):
         # "directory" define de onde os arquivos estáticos são servidos.
@@ -230,6 +414,8 @@ class ManipuladorDoHub(SimpleHTTPRequestHandler):
         rota = urlsplit(self.path).path
         if rota == "/api/arvore":
             self.responder_arvore()
+        elif rota == "/api/icones":
+            self.responder_json({"icones": ler_icones()})
         elif self.caminho_bloqueado(self.path):
             self.send_error(404, "Não encontrado")
         else:
@@ -241,14 +427,75 @@ class ManipuladorDoHub(SimpleHTTPRequestHandler):
         else:
             super().do_HEAD()
 
-    def responder_arvore(self):
-        """Devolve a árvore ATUAL de apostilas/ em JSON (com datas e tamanhos)."""
-        corpo = json.dumps({"raiz": construir_arvore(com_datas=True)}, ensure_ascii=False).encode("utf-8")
-        self.send_response(200)
+    def responder_json(self, dados, status=200):
+        """Envia qualquer estrutura Python como JSON, com o código HTTP indicado."""
+        corpo = json.dumps(dados, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(corpo)))
         self.end_headers()
         self.wfile.write(corpo)
+
+    def responder_arvore(self):
+        """Devolve a árvore ATUAL de apostilas/ (com datas e tamanhos) e os ícones personalizados."""
+        self.responder_json({"raiz": construir_arvore(com_datas=True), "icones": ler_icones()})
+
+    def do_POST(self):
+        """Recebe a edição de um ícone: {"caminho": "...", "dados": {...} ou null}.
+
+        Antes de gravar, confere (nesta ordem): quem está pedindo, de que site o
+        pedido veio, o tipo do conteúdo, o tamanho e, por fim, os próprios campos.
+        """
+        if urlsplit(self.path).path != "/api/icones":
+            self.send_error(404, "Não encontrado")
+            return
+
+        # 1) Quem pode editar: por padrão, só o próprio computador.
+        ip = self.client_address[0]
+        local = ip in ("127.0.0.1", "::1") or ip.startswith("::ffff:127.")
+        if not (local or self.editar_na_rede):
+            self.responder_json({"erro": "Edição liberada só no próprio computador "
+                                         "(use --editar-na-rede para liberar na sua rede)."}, 403)
+            return
+
+        # 2) De onde veio o pedido: se um OUTRO site tentar enviar dados para
+        #    este servidor (CSRF), o navegador informa a origem e nós recusamos.
+        origem = self.headers.get("Origin")
+        if origem and urlsplit(origem).netloc != self.headers.get("Host", ""):
+            self.responder_json({"erro": "Origem não permitida."}, 403)
+            return
+
+        # 3) Só JSON. Isso também obriga outros sites a pedir permissão (preflight) antes.
+        tipo = self.headers.get("Content-Type", "").split(";")[0].strip().lower()
+        if tipo != "application/json":
+            self.responder_json({"erro": "Envie o conteúdo como application/json."}, 415)
+            return
+
+        # 4) Tamanho do corpo do pedido.
+        try:
+            tamanho = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            tamanho = 0
+        if tamanho <= 0 or tamanho > LIMITE_CORPO_POST:
+            self.responder_json({"erro": "Tamanho do pedido inválido."}, 413)
+            return
+
+        # 5) Conteúdo: valida e grava.
+        try:
+            pedido = json.loads(self.rfile.read(tamanho).decode("utf-8"))
+            if not isinstance(pedido, dict):
+                raise ValueError("o pedido deve ser um objeto JSON")
+            icones = atualizar_icone(pedido.get("caminho"), pedido.get("dados"))
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            self.responder_json({"erro": "JSON inválido."}, 400)
+            return
+        except ValueError as erro:      # mensagens já escritas em português acima
+            self.responder_json({"erro": str(erro)}, 400)
+            return
+        except OSError:
+            self.responder_json({"erro": "Não consegui gravar data/icones.js."}, 500)
+            return
+        self.responder_json({"icones": icones})
 
     # -- ajustes -------------------------------------------------------------
 
@@ -284,12 +531,22 @@ def principal() -> int:
         action="store_true",
         help="apenas gera data/manifesto.js e sai (não inicia o servidor)",
     )
+    ap.add_argument(
+        "--editar-na-rede",
+        action="store_true",
+        help="com --rede, permite que outros aparelhos da rede também editem ícones. "
+             "Por padrão só o próprio computador pode editar.",
+    )
     args = ap.parse_args()
+
+    # O index.html carrega data/icones.js; garantimos que o arquivo exista.
+    garantir_arquivo_icones()
 
     if args.gerar:
         gerar_manifesto()
         return 0
 
+    ManipuladorDoHub.editar_na_rede = args.editar_na_rede
     endereco = "0.0.0.0" if args.rede else "127.0.0.1"
     try:
         servidor = ThreadingHTTPServer((endereco, args.porta), ManipuladorDoHub)
@@ -301,6 +558,8 @@ def principal() -> int:
     print(f"Meu Hub rodando em http://localhost:{args.porta}")
     if args.rede:
         print("Modo rede ligado: outros aparelhos da sua rede também conseguem acessar.")
+        print("Edição de ícones: " + ("liberada na rede (--editar-na-rede)." if args.editar_na_rede
+                                      else "só neste computador."))
     print(f"Observando: {PASTA.relative_to(BASE)}/   (Ctrl+C para encerrar)")
     try:
         servidor.serve_forever()
